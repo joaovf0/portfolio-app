@@ -11,7 +11,10 @@
     "migrate:create": "node-pg-migrate create",
     "migrate:up": "node-pg-migrate up",
     "migrate:down": "node-pg-migrate down",
-    "test": "node --test tests/unit/*.test.js"
+    "migrate:test": "dotenv -e .env.test -- node-pg-migrate up",
+    "test": "node --test tests/unit/*.test.js",
+    "test:integration": "node --test tests/integration/*.test.js",
+    "test:all": "pnpm test && pnpm test:integration"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
@@ -21,6 +24,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "dotenv-cli": "^11.1.0",
     "eslint": "^10.9.1",
     "globals": "^17.13.0",
     "node-pg-migrate": "^9.0.0",

@@ -90,6 +90,30 @@ jobs:
       - name: Run API tests
         run: pnpm test:api
 
+      - name: Create integration test database
+        run: |
+          psql "$DATABASE_URL" -c "CREATE DATABASE portfolio_test_db OWNER portfolio_user;"
+
+      - name: Apply integration test database migrations
+        run: pnpm --filter backend migrate:up
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          POSTGRES_DB: portfolio_test_db
+          POSTGRES_USER: portfolio_user
+          POSTGRES_PASSWORD: ci_password
+          DATABASE_URL: postgres://portfolio_user:ci_password@127.0.0.1:5432/portfolio_test_db
+
+      - name: Run integration tests
+        run: pnpm test:integration
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          POSTGRES_DB: portfolio_test_db
+          POSTGRES_USER: portfolio_user
+          POSTGRES_PASSWORD: ci_password
+          DATABASE_URL: postgres://portfolio_user:ci_password@127.0.0.1:5432/portfolio_test_db
+
       - name: Upload Playwright reports on failure
         if: failure()
         uses: actions/upload-artifact@v7
